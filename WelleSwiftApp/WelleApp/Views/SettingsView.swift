@@ -12,33 +12,62 @@ struct SettingsView: View {
     var body: some View {
         Form {
             Section {
-                TextField("Host", text: $host, prompt: Text("192.168.1.109"))
-                    .textContentType(.URL)
-                    #if os(iOS)
-                    .keyboardType(.URL)
-                    .autocapitalization(.none)
-                    #endif
-                TextField("Port", text: $port, prompt: Text("1234"))
-                    #if os(iOS)
-                    .keyboardType(.numberPad)
-                    #endif
+                // LabeledContent + trailing TextField = native iOS Settings
+                // row look (label left, value right). Plain TextField looks
+                // unstyled in a Form on iOS.
+                LabeledContent("Host") {
+                    TextField("192.168.1.109", text: $host)
+                        .multilineTextAlignment(.trailing)
+                        .textContentType(.URL)
+                        #if os(iOS)
+                        .keyboardType(.URL)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        #endif
+                        .submitLabel(.next)
+                        .onSubmit(handleHostSubmit)
+                }
+                LabeledContent("Port") {
+                    TextField("1234", text: $port)
+                        .multilineTextAlignment(.trailing)
+                        #if os(iOS)
+                        .keyboardType(.numbersAndPunctuation)
+                        #endif
+                        .submitLabel(.go)
+                        .onSubmit(apply)
+                }
             } header: {
                 Text("rtl_tcp source")
             } footer: {
-                Text("Hostname or IP of the machine running rtl_tcp. Default port is 1234.")
+                Text("Hostname or IP of the machine running rtl_tcp. You can paste `host:port` into the Host field and the port will be filled in automatically.")
                     .font(.footnote)
             }
 
             Section {
-                Button {
-                    apply()
-                } label: {
-                    Label("Connect", systemImage: "antenna.radiowaves.left.and.right")
+                if state.connection.isConnecting {
+                    // While connecting, the primary action is to *cancel*,
+                    // not start another connection.
+                    Button(role: .destructive) {
+                        core.stop()
+                    } label: {
+                        HStack {
+                            ProgressView().controlSize(.small)
+                                .padding(.trailing, 4)
+                            Text("Cancel connection")
+                        }
                         .frame(maxWidth: 320, minHeight: 28)
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.large)
+                } else {
+                    Button(action: apply) {
+                        Label("Connect", systemImage: "antenna.radiowaves.left.and.right")
+                            .frame(maxWidth: 320, minHeight: 28)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
+                    .disabled(host.isEmpty)
                 }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
-                .disabled(state.connection.isConnecting)
 
                 if state.connection.isConnected || state.connection.isError {
                     Button(role: .destructive) {
@@ -100,7 +129,22 @@ struct SettingsView: View {
         }
     }
 
+    /// User pressed "next" on the keyboard from the Host field. If they pasted
+    /// a `host:port` combo, split it now so they don't have to do it manually.
+    private func handleHostSubmit() {
+        let trimmed = host.trimmingCharacters(in: .whitespaces)
+        if let colon = trimmed.lastIndex(of: ":"),
+           let parsedPort = Int(trimmed[trimmed.index(after: colon)...]),
+           parsedPort > 0, parsedPort < 65536 {
+            host = String(trimmed[..<colon])
+            port = String(parsedPort)
+        }
+    }
+
     private func apply() {
+        // Auto-split if the user typed/pasted host:port into Host
+        handleHostSubmit()
+
         settings.rtlTCPHost = host
         if let p = Int(port), p > 0, p < 65536 { settings.rtlTCPPort = p }
 
