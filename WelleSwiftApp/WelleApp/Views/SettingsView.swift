@@ -148,20 +148,43 @@ struct SettingsView: View {
         settings.rtlTCPHost = host
         if let p = Int(port), p > 0, p < 65536 { settings.rtlTCPPort = p }
 
-        Task {
-            do {
-                try core.configure(rtlTCPHost: settings.rtlTCPHost, port: settings.rtlTCPPort)
-                try core.setChannel("5B")
-                try core.start()
-                try? await Task.sleep(for: .seconds(2))
-                if state.services.isEmpty {
-                    core.startScan()
-                }
-            } catch {
-                await MainActor.run {
-                    state.connection = .error(String(describing: error))
-                }
+        let host = settings.rtlTCPHost
+        let port = settings.rtlTCPPort
+
+        // Detached so the blocking C calls (rtl_tcp handshake, ~500 ms) don't
+        // run on the main actor. On iOS that risks a watchdog kill or just
+        // freezes the UI mid-keyboard-dismiss.
+        Task.detached(priority: .userInitiated) { [core, state] in
+            // First attempt may fail on iOS while the OS shows the
+            // Local Network permission prompt. Retry once after a beat.
+            var ok = await connect(host: host, port: port, core: core)
+            if !ok {
+                try? await Task.sleep(for: .seconds(1))
+                ok = await connect(host: host, port: port, core: core)
             }
+            if !ok {
+                await MainActor.run {
+                    state.connection = .error("Could not connect to \(host):\(port)")
+                }
+                return
+            }
+            // Lock in, then auto-scan if we have no stations yet.
+            try? await Task.sleep(for: .seconds(2))
+            if await state.services.isEmpty {
+                core.startScan()
+            }
+        }
+    }
+
+    /// One attempt at configure + setChannel + start. Returns true on success.
+    private func connect(host: String, port: Int, core: RadioCore) async -> Bool {
+        do {
+            try core.configure(rtlTCPHost: host, port: port)
+            try core.setChannel("5B")
+            try core.start()
+            return true
+        } catch {
+            return false
         }
     }
 }
