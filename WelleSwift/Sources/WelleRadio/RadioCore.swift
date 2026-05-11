@@ -140,6 +140,11 @@ public final class RadioCore: @unchecked Sendable {
             Task { @MainActor in state.connection = .error("start() returned false") }
             throw RadioError.startFailed
         }
+        // rtl_tcp socket is open. From the user's perspective we're connected
+        // to the *receiver* — DAB signal lock is a separate matter and may
+        // take a few seconds on a marginal channel, but the connection chip
+        // shouldn't be stuck spinning while we wait for sync.
+        Task { @MainActor in self.markConnectedIfNeeded() }
         startPeriodicRefresh()
     }
 
