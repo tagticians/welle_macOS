@@ -22,7 +22,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		4BD5822E2FB1BCA1009DC2DE /* WelleSwiftApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = WelleSwiftApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		4BD5822E2FB1BCA1009DC2DE /* DAB++.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "DAB++.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		4BD5823C2FB1BD1C009DC2DE /* WelleSwift */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = WelleSwift; path = ../WelleSwift; sourceTree = SOURCE_ROOT; };
 		4BD582422FB1BE09009DC2DE /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
 		4BD582442FB1BE09009DC2DE /* PlatformImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlatformImage.swift; sourceTree = "<group>"; };
@@ -84,7 +84,7 @@
 		4BD5822F2FB1BCA1009DC2DE /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				4BD5822E2FB1BCA1009DC2DE /* WelleSwiftApp.app */,
+				4BD5822E2FB1BCA1009DC2DE /* DAB++.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -161,7 +161,7 @@
 				4BD582402FB1BD82009DC2DE /* WelleRadio */,
 			);
 			productName = WelleSwiftApp;
-			productReference = 4BD5822E2FB1BCA1009DC2DE /* WelleSwiftApp.app */;
+			productReference = 4BD5822E2FB1BCA1009DC2DE /* DAB++.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -350,6 +350,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 9VB26K25XZ;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_INCOMING_NETWORK_CONNECTIONS = NO;
@@ -383,7 +384,7 @@
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 15.6;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 0.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = ios.tagticians.com.WelleSwiftApp;
 				PRODUCT_NAME = "DAB++";
 				REGISTER_APP_GROUPS = YES;
@@ -407,6 +408,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 9VB26K25XZ;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_INCOMING_NETWORK_CONNECTIONS = NO;
@@ -440,7 +442,7 @@
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 15.6;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 0.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = ios.tagticians.com.WelleSwiftApp;
 				PRODUCT_NAME = "DAB++";
 				REGISTER_APP_GROUPS = YES;
