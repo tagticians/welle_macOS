@@ -8,6 +8,19 @@ Listen to DAB+ broadcasts via an `rtl_tcp` server (typically a low-cost RTL-SDR 
 
 Personal-use radio receiver. Builds and runs on Apple Silicon Macs and on iOS 17+. **Not on the App Store and never will be** — GPL-2.0 is incompatible with the App Store's distribution terms. Direct download only.
 
+## Why this exists
+
+[welle.io](https://github.com/AlbrechtL/welle.io) is the reference open-source DAB+ receiver, and its decoder backend is excellent. But its **macOS support stalled at v2.4 (October 2022) and the published `.dmg` is Intel-only** — there's no signed, notarized, Apple Silicon-native installer. Building from source on an M-series Mac works fine and the Qt-based GUI runs, but it doesn't feel like a Mac app, and there's no iOS/iPadOS build at all.
+
+DAB++ exists to close that gap:
+
+- A **native SwiftUI interface** that behaves like Apple Music or Mail, not like a Qt app squinting at macOS.
+- **Apple Silicon native** (arm64) from day one — no Rosetta, no Intel binary.
+- **Single codebase** for macOS, iOS, and iPadOS, sharing the same Swift views and the same welle.io decoder. (tvOS is plausible later — the architecture supports it.)
+- The C++ DSP work (OFDM demodulation, FIC/MSC decoding, MOT, audio decoders) is reused verbatim from welle.io. All the credit for "it actually decodes DAB+" goes there; this project is the Apple-platform shell around it.
+
+This is not a fork in the political sense — it's a complementary frontend. Upstream welle.io is still the place to go for the Qt GUI, Linux, Windows, Android, and the maintained codebase. If your platform isn't Apple, use welle.io directly.
+
 ## Features
 
 - Connects to any `rtl_tcp` server over TCP (typically on a NAS or single-board computer with an RTL-SDR dongle).
