@@ -1,0 +1,44 @@
+# ── Xcode ────────────────────────────────────────────────────────────────
+build/
+DerivedData/
+*.xcuserstate
+**/xcuserdata/
+*.xcuserdatad/
+*.xcscmblueprint
+*.xccheckout
+*.moved-aside
+
+# Xcode user-specific schemes are personal; shared schemes (in xcshareddata)
+# are committed.
+**/*.xcodeproj/xcuserdata/
+
+# ── Swift Package Manager ────────────────────────────────────────────────
+.build/
+.swiftpm/
+Package.resolved
+WelleSwift/build/
+WelleSwift/.build/
+
+# ── macOS ────────────────────────────────────────────────────────────────
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# ── Misc ─────────────────────────────────────────────────────────────────
+*.swp
+*.swo
+*~
+*.orig
+
+# Logs / scratch
+/tmp/
+*.log
+welle.log
+
+# Build artefacts
+*.dSYM/
+*.dSYM.zip
+*.dmg
+
+# Sandbox stuff
+*.entitlements.bak
