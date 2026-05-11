@@ -129,6 +129,8 @@ struct welle_receiver_s {
     std::string                      label_scratch;   // backing for welle_service_info_t.label
     std::mutex                       lifecycle_mtx;
     uint32_t                         current_playing_id = 0;
+    std::string                      current_host;
+    int                              current_port = 0;
 };
 
 // === Identity ===
@@ -173,6 +175,15 @@ extern "C" bool welle_receiver_set_input_rtl_tcp(welle_receiver_t* r,
                                                   const char* host, int port) {
     if (!r || !host) return false;
     std::lock_guard<std::mutex> g(r->lifecycle_mtx);
+
+    // Idempotency: if the caller is asking for the same host:port we're
+    // already configured for AND we have a live input, do nothing. Avoids
+    // tearing the receiver down repeatedly when auto-connect + manual
+    // connect (or two manual connects) overlap.
+    if (r->input && r->current_host == host && r->current_port == port) {
+        return true;
+    }
+
     // Tear down the receiver before replacing the input — RadioReceiver
     // holds a reference to *r->input, so swapping it would leave a dangling
     // ref and the next call into the receiver would access freed memory.
@@ -184,6 +195,8 @@ extern "C" bool welle_receiver_set_input_rtl_tcp(welle_receiver_t* r,
     client->setServerAddress(host);
     client->setPort(static_cast<uint16_t>(port));
     r->input = std::move(client);
+    r->current_host = host;
+    r->current_port = port;
     return true;
 }
 
